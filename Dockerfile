@@ -1,9 +1,10 @@
-FROM ubuntu:focal AS base
+FROM ubuntu:24.04 AS base
 
 RUN apt-get update && \
 	apt-get upgrade -y && \
-	apt-get install -y libexpat-dev libevent-dev libssl-dev \
-		ca-certificates
+	apt-get install -y --no-install-recommends \
+		ca-certificates libevent-2.1-7t64 libexpat1 libssl3t64 && \
+	rm -rf /var/lib/apt/lists/*
 
 FROM base AS builder
 
@@ -11,7 +12,10 @@ ARG UNBOUND_VERSION=1.26.2
 ARG UNBOUND_SHA256=d8ee7aa6bbb3ff1be7d9e57637d0d0ec2f18273a8efff1a0afe2c665858b96f7
 
 WORKDIR /root
-RUN apt-get install -y curl build-essential
+RUN apt-get update && \
+	apt-get install -y --no-install-recommends \
+		build-essential curl libevent-dev libexpat-dev libssl-dev && \
+	rm -rf /var/lib/apt/lists/*
 RUN curl -fsSLO "https://nlnetlabs.nl/downloads/unbound/unbound-${UNBOUND_VERSION}.tar.gz" && \
 	echo "${UNBOUND_SHA256}  unbound-${UNBOUND_VERSION}.tar.gz" | sha256sum -c - && \
 	tar -zxf "unbound-${UNBOUND_VERSION}.tar.gz" && \
